@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>eSIM Scout — Compare eSIM Plans (Single File)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #0f172a;
+      --soft: #111827;
+      --muted: #94a3b8;
+      --text: #e5e7eb;
+      --primary: #22d3ee;
+      --accent: #8b5cf6;
+      --ring: rgba(34,211,238,0.35);
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: radial-gradient(1200px 700px at 10% 0%, rgba(139,92,246,0.15), transparent 60%),
+                  radial-gradient(1000px 600px at 90% -5%, rgba(34,211,238,0.15), transparent 70%),
+                  var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 16px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 20px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid; place-items: center; color: #0b1220; font-weight: 900;
+      box-shadow: 0 6px 20px rgba(34,211,238,0.25), 0 6px 20px rgba(139,92,246,0.18);
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid rgba(255,255,255,0.08); font-size: 13px;
+    }
+    .hero {
+      margin: 24px 0 18px;
+      display: grid;
+      gap: 18px;
+    }
+    .title { font-size: 34px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); max-width: 720px; }
+    .panel {
+      background: rgba(17,24,39,0.6);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      backdrop-filter: blur(6px);
+    }
+    .filters {
+      display: grid; gap: 12px;
+      grid-template-columns: repeat(12, 1fr);
+    }
+    .filters .field { grid-column: span 12; }
+    @media (min-width: 700px) {
+      .filters .field.country { grid-column: span 5; }
+      .filters .field.data { grid-column: span 3; }
+      .filters .field.duration { grid-column: span 2; }
+      .filters .field.sort { grid-column: span 2; }
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    select, input[type="number"] {
+      width: 100%; padding: 12px 12px; border-radius: 10px;
+      background: var(--card); border: 1px solid rgba(255,255,255,0.08); color: var(--text);
+      outline: none; font-size: 14px;
+      transition: box-shadow .2s ease, border-color .2s ease;
+    }
+    select:focus, input[type="number"]:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--ring); }
+    .statbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-top: 8px; color: var(--muted); font-size: 14px;
+    }
+    .grid {
+      margin-top: 16px;
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+    @media (min-width: 700px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+    .card {
+      position: relative;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid; gap: 10px;
+      transition: transform .15s ease, box-shadow .15s ease, border-color .2s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: rgba(34,211,238,0.4); box-shadow: 0 8px 30px rgba(34,211,238,0.12); }
+    .ribbon {
+      position: absolute; top: 12px; right: -6px; background: var(--success); color: #06281c; font-weight: 700; font-size: 11px;
+      padding: 6px 10px; border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(16,185,129,0.25);
+    }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .logo-badge {
+      width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-weight: 900; color: #0b1220;
+    }
+    .provider { font-weight: 700; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .line { height: 1px; background: rgba(255,255,255,0.08); margin: 6px 0; }
+    .kvs { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .kv { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 8px; text-align: center; }
+    .kv .big { font-weight: 800; font-size: 16px; }
+    .price { font-weight: 900; font-size: 18px; }
+    .cta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 14px; border-radius: 10px; font-weight: 700; border: 1px solid rgba(255,255,255,0.12);
+      background: linear-gradient(135deg, rgba(34,211,238,0.25), rgba(139,92,246,0.25));
+      color: var(--text);
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(34,211,238,0.12), 0 10px 30px rgba(139,92,246,0.12); }
+    .tag { font-size: 12px; border: 1px solid rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 999px; }
+    .empty { text-align: center; color: var(--muted); padding: 30px 0; }
+    footer { margin: 30px 0 20px; color: var(--muted); font-size: 13px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">eS</div>
+        <div>eSIM <span style="color: var(--primary)">Scout</span></div>
+      </div>
+      <div class="pill">📱 Single-file • iPhone-friendly</div>
+    </header>
+
+    <section class="hero">
+      <div class="title">Find the best <span style="color: var(--primary)">eSIM</span> for your trip.</div>
+      <div class="subtitle">Compare travel eSIM plans by country, data and duration. This single-file version works offline on iPhone (no external files).</div>
+    </section>
+
+    <section class="panel">
+      <div class="filters">
+        <div class="field country">
+          <label for="country">Destination</label>
+          <select id="country">
+            <option value="">All countries</option>
+          </select>
+        </div>
+        <div class="field data">
+          <label for="minData">Min data (GB)</label>
+          <select id="minData">
+            <option value="">Any</option>
+            <option value="1">1 GB</option>
+            <option value="3">3 GB</option>
+            <option value="5">5 GB</option>
+            <option value="10">10 GB</option>
+            <option value="20">20 GB</option>
+          </select>
+        </div>
+        <div class="field duration">
+          <label for="minDuration">Min duration (days)</label>
+          <select id="minDuration">
+            <option value="">Any</option>
+            <option value="7">7 days</option>
+            <option value="15">15 days</option>
+            <option value="30">30 days</option>
+            <option value="60">60 days</option>
+          </select>
+        </div>
+        <div class="field sort">
+          <label for="sortBy">Sort by</label>
+          <select id="sortBy">
+            <option value="price">Cheapest</option>
+            <option value="value">Best value (price/GB)</option>
+            <option value="duration">Longest duration</option>
+          </select>
+        </div>
+      </div>
+      <div class="statbar">
+        <div id="count">Showing 0 plans</div>
+        <div>Speed & features shown per provider</div>
+      </div>
+    </section>
+
+    <section id="grid" class="grid"></section>
+
+    <footer>© <span id="year"></span> eSIM Scout — Single-file mock.</footer>
+  </div>
+
+  <script>
+  const grid = document.getElementById('grid');
+  const countrySelect = document.getElementById('country');
+  const minData = document.getElementById('minData');
+  const minDuration = document.getElementById('minDuration');
+  const sortBy = document.getElementById('sortBy');
+  const count = document.getElementById('count');
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Inline data so it works without fetch
+  const plans = [
+    {"provider":"AirGlobe","planName":"Lite 7","country":"Japan","dataGB":3,"durationDays":7,"priceUSD":8,"currency":"USD","speed":"5G","network":"KDDI/SoftBank","hotspot":true,"eKYC":false,"refundable":true,"badge":"Cheapest","brandColor":"linear-gradient(135deg,#22d3ee,#06b6d4)","link":"#"},
+    {"provider":"Roamio","planName":"Traveler 15","country":"Japan","dataGB":10,"durationDays":15,"priceUSD":18,"currency":"USD","speed":"4G/LTE","network":"NTT Docomo","hotspot":true,"eKYC":false,"refundable":false,"badge":"Best Value","brandColor":"linear-gradient(135deg,#8b5cf6,#d946ef)","link":"#"},
+    {"provider":"Nomadic","planName":"City 30","country":"USA","dataGB":20,"durationDays":30,"priceUSD":32,"currency":"USD","speed":"5G","network":"AT&T/T-Mobile","hotspot":true,"eKYC":false,"refundable":true,"badge":"Editor’s pick","brandColor":"linear-gradient(135deg,#34d399,#10b981)","link":"#"},
+    {"provider":"TelFly","planName":"Weekender","country":"Australia","dataGB":5,"durationDays":7,"priceUSD":9,"currency":"USD","speed":"4G/LTE","network":"Telstra/Optus","hotspot":true,"eKYC":false,"refundable":false,"brandColor":"linear-gradient(135deg,#f59e0b,#f97316)","link":"#"},
+    {"provider":"Globet","planName":"Euro 30","country":"United Kingdom","dataGB":15,"durationDays":30,"priceUSD":27,"currency":"USD","speed":"5G","network":"O2/EE","hotspot":true,"eKYC":true,"refundable":true,"brandColor":"linear-gradient(135deg,#ef4444,#f97316)","link":"#"},
+    {"provider":"Roamio","planName":"Mini 7","country":"United Kingdom","dataGB":1,"durationDays":7,"priceUSD":4,"currency":"USD","speed":"4G/LTE","network":"Vodafone","hotspot":false,"eKYC":false,"refundable":false,"brandColor":"linear-gradient(135deg,#3b82f6,#22d3ee)","link":"#"},
+    {"provider":"AirGlobe","planName":"Oz Max","country":"Australia","dataGB":20,"durationDays":30,"priceUSD":25,"currency":"USD","speed":"5G","network":"Optus/Vodafone","hotspot":true,"eKYC":false,"refundable":true,"brandColor":"linear-gradient(135deg,#22c55e,#84cc16)","link":"#"}
+  ];
+
+  function init(){
+    const countries = Array.from(new Set(plans.map(p => p.country))).sort();
+    for (const c of countries){
+      const opt = document.createElement('option');
+      opt.value = c; opt.textContent = c;
+      countrySelect.appendChild(opt);
+    }
+    [countrySelect, minData, minDuration, sortBy].forEach(el => el.addEventListener('change', render));
+    render();
+  }
+
+  function render(){
+    const filtered = plans.filter(p => {
+      const passCountry = !countrySelect.value || p.country === countrySelect.value;
+      const passData = !minData.value || p.dataGB >= Number(minData.value);
+      const passDuration = !minDuration.value || p.durationDays >= Number(minDuration.value);
+      return passCountry && passData && passDuration;
+    });
+
+    filtered.sort((a, b) => {
+      switch (sortBy.value){
+        case 'value': return (a.priceUSD/a.dataGB) - (b.priceUSD/b.dataGB);
+        case 'duration': return b.durationDays - a.durationDays;
+        case 'price':
+        default: return a.priceUSD - b.priceUSD;
+      }
+    });
+
+    grid.innerHTML = '';
+    count.textContent = `Showing ${filtered.length} plan${filtered.length === 1 ? '' : 's'}`;
+
+    if (!filtered.length){
+      grid.innerHTML = '<div class="empty">No plans match those filters. Try lowering minimums.</div>';
+      return;
+    }
+
+    for (const p of filtered){
+      const pricePerGb = (p.priceUSD / p.dataGB).toFixed(2);
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = `
+        ${p.badge ? '<div class="ribbon">' + p.badge + '</div>' : ''}
+        <div class="row">
+          <div class="logo-badge" style="background: ${p.brandColor}">${p.provider.slice(0,2).toUpperCase()}</div>
+          <div>
+            <div class="provider">${p.provider} • ${p.planName}</div>
+            <div class="muted">${p.country} • ${p.network} • ${p.speed}</div>
+          </div>
+        </div>
+        <div class="line"></div>
+        <div class="kvs">
+          <div class="kv">
+            <div class="big">${p.dataGB} GB</div>
+            <div class="muted">Data</div>
+          </div>
+          <div class="kv">
+            <div class="big">${p.durationDays}d</div>
+            <div class="muted">Duration</div>
+          </div>
+          <div class="kv">
+            <div class="big">$${p.priceUSD}</div>
+            <div class="muted">Price</div>
+          </div>
+        </div>
+        <div class="row" style="gap:6px; flex-wrap: wrap;">
+          ${p.hotspot ? '<span class="tag">Hotspot</span>' : ''}
+          ${p.eKYC ? '<span class="tag">eKYC Required</span>' : '<span class="tag">No ID</span>'}
+          ${p.refundable ? '<span class="tag">Refundable</span>' : ''}
+          <span class="tag">~ $${pricePerGb}/GB</span>
+        </div>
+        <div class="line"></div>
+        <div class="cta">
+          <div class="price">$${p.priceUSD} <span class="muted">(${p.currency || 'USD'})</span></div>
+          <a class="btn" href="${p.link}" target="_blank" rel="noopener noreferrer">Get deal →</a>
+        </div>
+      `;
+      grid.appendChild(div);
+    }
+  }
+
+  init();
+  </script>
+</body>
+</html>
